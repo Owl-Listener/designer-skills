@@ -5,12 +5,21 @@ on:
     branches: ["**"]
   pull_request:
 
+# Code from a fork runs with a read-only token and no secrets.
+permissions:
+  contents: read
+
 jobs:
   lint:
     name: Skill & command checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      # First, and needing nothing installed: it must still run if a later
+      # step is broken by the change under review.
+      - name: Check for promotion and unsafe instructions
+        run: python3 scripts/check-contribution-safety.py
 
       - name: Install check dependencies
         run: python3 -m pip install --quiet pyyaml
