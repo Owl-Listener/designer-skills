@@ -5,6 +5,10 @@ on:
     branches: ["**"]
   pull_request:
 
+# Code from a fork runs with a read-only token and no secrets.
+permissions:
+  contents: read
+
 jobs:
   lint:
     name: Skill & command checks

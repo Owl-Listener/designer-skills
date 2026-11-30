@@ -72,10 +72,10 @@ def tracked_files():
 
 
 def load_allowlist():
-    """Return (link entries, paths where install commands are expected)."""
-    links, install_ok = [], []
+    """Return (link entries, install-ok paths, phrase-ok paths)."""
+    links, install_ok, phrase_ok = [], [], []
     if not ALLOWLIST.exists():
-        return links, install_ok
+        return links, install_ok, phrase_ok
     for raw in ALLOWLIST.read_text(encoding="utf-8").splitlines():
         line = raw.split("#", 1)[0].strip()
         if not line:
@@ -87,9 +87,11 @@ def load_allowlist():
             links.append((host, "/" + path if path else ""))
         elif kind == "install-ok" and value:
             install_ok.append(value)
+        elif kind == "phrase-ok" and value:
+            phrase_ok.append(value)
         else:
             sys.exit(f"{ALLOWLIST.relative_to(ROOT)}: cannot read line: {raw!r}")
-    return links, install_ok
+    return links, install_ok, phrase_ok
 
 
 def split_url(url):
@@ -120,9 +122,9 @@ def link_allowed(url, links):
     return False
 
 
-def install_expected(path, install_ok):
+def path_listed(path, entries):
     """True for files (or folders, written with a trailing slash) on the allowlist."""
-    return any(path == entry or (entry.endswith("/") and path.startswith(entry)) for entry in install_ok)
+    return any(path == entry or (entry.endswith("/") and path.startswith(entry)) for entry in entries)
 
 
 def is_agent_instruction_file(path):
@@ -140,7 +142,7 @@ def is_hidden_char(ch):
 
 
 def main():
-    links, install_ok = load_allowlist()
+    links, install_ok, phrase_ok = load_allowlist()
     problems = []  # (path, line number, check, detail)
 
     for path in tracked_files():
@@ -160,7 +162,7 @@ def main():
                 if not link_allowed(url, links):
                     problems.append((path, number, "external link", url))
 
-            if not install_expected(path, install_ok):
+            if not path_listed(path, install_ok):
                 for label, pattern in INSTALL_PATTERNS:
                     found = pattern.search(line)
                     if found:
@@ -169,7 +171,7 @@ def main():
             if MCP_RE.search(line):
                 problems.append((path, number, "tool server", "configures an MCP server"))
 
-            found = HIDDEN_BEHAVIOUR_RE.search(line)
+            found = None if path_listed(path, phrase_ok) else HIDDEN_BEHAVIOUR_RE.search(line)
             if found:
                 problems.append((path, number, "hidden behaviour", found.group(0)))
 

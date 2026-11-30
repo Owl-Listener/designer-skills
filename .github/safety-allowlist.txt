@@ -5,6 +5,8 @@
 #
 #   link: <host>[/<path prefix>]   an external link that may appear in the repo
 #   install-ok: <file or folder/>  a file where install commands are expected
+#   phrase-ok: <file or folder/>   a file that quotes act-behind-the-user phrasing
+#                                  on purpose, e.g. to warn an agent against it
 #
 # Keep each entry as narrow as it can be: prefer github.com/<owner>/<repo>
 # over github.com/<owner>, and a single file over a folder.
