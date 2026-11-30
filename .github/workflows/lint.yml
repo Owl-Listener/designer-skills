@@ -12,6 +12,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # First, and needing nothing installed: it must still run if a later
+      # step is broken by the change under review.
+      - name: Check for promotion and unsafe instructions
+        run: python3 scripts/check-contribution-safety.py
+
       - name: Install check dependencies
         run: python3 -m pip install --quiet pyyaml
 

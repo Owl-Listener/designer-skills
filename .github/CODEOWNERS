@@ -1,0 +1,6 @@
+# Every change needs the maintainer's review. The paths below are the ones that
+# decide what runs on a user's machine or in CI, listed so the intent is clear.
+*                               @Owl-Listener
+/.github/                       @Owl-Listener
+/scripts/                       @Owl-Listener
+/.claude-plugin/marketplace.json @Owl-Listener

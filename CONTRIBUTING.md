@@ -7,6 +7,30 @@ Designer Skills Collection is maintained by MC Dean. Contributions are welcome �
 - **Bugs and small fixes** — open a PR directly.
 - **New skills, commands, or larger changes** — open an issue first so we can discuss the approach. PRs for new skills or structural changes without a corresponding open issue will be closed without review.
 
+## What we don't accept
+
+These skills are instructions an AI agent follows on someone's own machine, with their files and accounts in reach. People install them because they trust the collection to be independent and safe. Two kinds of change break that trust, and are closed without review:
+
+**Promotion.** The collection is vendor-neutral.
+
+- No skill, command, or edit whose effect is to steer users toward a particular commercial product, service, newsletter, course, or directory — including yours. "X is one way to do this" counts.
+- Describe the method, not the vendor. Say "capture a dated screenshot of each page", not which tool to buy to do it.
+- Naming a tool is fine when the skill is genuinely about working in that tool and designers already use it widely (Figma, a browser's dev tools). It is not fine as a recommendation dropped into a general skill.
+- No "listed on", badge, sponsor, or backlink additions to the README.
+- **Say who you work for.** If you have any commercial interest in something your change mentions, state it in the pull request. Undisclosed interest is grounds for closing the PR and for declining future ones.
+
+**Unsafe instructions.** A skill must never make an agent do something the user did not ask for.
+
+- No instructions to download, install, or run outside software, and no remote scripts.
+- No new tool servers (MCP), hooks, or network calls, and nothing that sends a user's content, files, or credentials to a third party.
+- Nothing hidden: no HTML comments in skill, command, or agent files, no invisible characters, and no instruction to do something without the user knowing.
+- No new plugin sources in `marketplace.json` that point outside this project's own repositories.
+- New external links need a reason. Cite a source by name and author where you can, rather than linking.
+
+CI enforces what it can with `scripts/check-contribution-safety.py`: new links, install commands, tool servers, and hidden content all fail until a maintainer approves them in `.github/safety-allowlist.txt`. Please don't edit that file, the check itself, or anything under `.github/` in a contribution — a PR that loosens its own checks will be closed.
+
+If you spot something in the collection that looks promotional or unsafe, open an issue.
+
 ## Guidelines
 
 - Keep PRs focused — one change per PR.
@@ -85,6 +109,7 @@ python3 scripts/generate-readmes.py
 python3 scripts/generate-index.py
 bash   scripts/build-gemini.sh
 python3 scripts/check-marketplace.py
+python3 scripts/check-contribution-safety.py
 ```
 
 `lint-frontmatter.py` reports frontmatter errors with file and line references. It parses with a real YAML parser, so it sees your frontmatter the way a runtime does: an unquoted `argument-hint: [like this]` is a *list* in YAML, not a string, which is what silently broke four skills on Copilot CLI in #27. **Quote any value containing brackets, a colon, or a bare `yes`/`no`.** Needs PyYAML (`pip install pyyaml`).
@@ -92,6 +117,8 @@ python3 scripts/check-marketplace.py
 `check-runtimes.py` asks the separate question of whether each runtime can actually load what we ship — the frontmatter contract plus each plugin's Gemini extension manifest and context file.
 
 `check-marketplace.py` confirms every plugin in `marketplace.json` still resolves — local sources to a real directory, remote ones to a clonable URL. Add `--network` to also check the remote repos are reachable.
+
+`check-contribution-safety.py` enforces [What we don't accept](#what-we-dont-accept). If it flags something you believe is legitimate, say why in the PR and leave the allowlist to a maintainer.
 
 `generate-readmes.py` rebuilds all plugin README skill/command lists and the root README table from the actual files on disk — so counts stay in sync automatically.
 

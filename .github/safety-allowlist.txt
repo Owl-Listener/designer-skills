@@ -1,0 +1,31 @@
+# Approved exceptions for scripts/check-contribution-safety.py.
+#
+# Only maintainers add entries here. A pull request from anyone else that
+# edits this file is asking to weaken the check, and is reviewed as such.
+#
+#   link: <host>[/<path prefix>]   an external link that may appear in the repo
+#   install-ok: <file or folder/>  a file where install commands are expected
+#
+# Keep each entry as narrow as it can be: prefer github.com/<owner>/<repo>
+# over github.com/<owner>, and a single file over a folder.
+
+# --- This project and its sibling collections
+link: github.com/owl-listener
+link: marieclairedean.substack.com
+
+# --- The runtimes these skills are written for
+link: docs.anthropic.com
+link: anthropic.com
+link: github.com/google-gemini/gemini-cli
+
+# --- Credited sources
+link: d.mba                        # business-design skill credits the d.MBA framework
+
+# --- Placeholders used in script help text
+link: github.com/owner/repo
+
+# --- Maintainer tooling: these run in CI or on a contributor's machine, not
+# --- on a user's, and are not loaded by any agent.
+install-ok: scripts/
+install-ok: .github/workflows/
+install-ok: CONTRIBUTING.md
