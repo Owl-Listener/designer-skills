@@ -37,6 +37,11 @@ You create checklists that help designers systematically verify that implementat
 - Color contrast meets WCAG AA
 - Focus management works
 - ARIA labels and roles are correct
+- A control's accessible name contains its full visible label, with the words in order (WCAG 2.5.3, Label in Name).
+  The `label-content-name-mismatch` check normalizes ordinary punctuation. Use a space or dash before extra context.
+  Parenthesized text can be treated as supplemental.
+  - Pass: an icon-and-text button labeled `Save draft` with the name override `aria-label="Save draft - current document"`
+  - Fail: the same button with `aria-label="Store progress"`
 - Reduced motion is respected
 ### Cross-Platform
 - Works in required browsers
